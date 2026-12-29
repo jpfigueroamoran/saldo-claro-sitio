@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Saldo Claro — Tu libreta de fiado, clara para ti y para tus clientes</title>
 <meta name="description" content="Saldo Claro es la libreta de fiado y abonos para microempresas: tienditas, carnicerías, tortillerías, tandas. Primer ciclo gratis, luego $99 al mes.">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#6d28d9">
+<link rel="apple-touch-icon" href="simbolo.jpeg">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Saldo Claro">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1e293b; background: #ffffff; line-height: 1.6; }
@@ -49,6 +55,17 @@
   </section>
 
   <section>
+    <h2>📲 Instálala como app en tu teléfono</h2>
+    <p style="text-align:center;max-width:640px;margin:0 auto 16px;">No necesitas tienda de aplicaciones. Desde esta página la dejas en tu pantalla principal, con su ícono, como cualquier app:</p>
+    <div class="pasos">
+      <div class="paso"><span class="num">A</span><h3>Android (Chrome)</h3><p>1. Abre <strong>saldo.morfmx.com</strong> en Chrome.<br>2. Toca el menú <strong>⋮</strong> arriba a la derecha.<br>3. Elige <strong>«Instalar app»</strong> o <strong>«Agregar a pantalla principal»</strong>.<br>4. Confirma y listo: queda el ícono de Saldo Claro.</p></div>
+      <div class="paso"><span class="num">B</span><h3>iPhone (Safari)</h3><p>1. Abre <strong>saldo.morfmx.com</strong> en Safari.<br>2. Toca <strong>Compartir</strong> (el cuadrito con flecha).<br>3. Elige <strong>«Agregar a inicio»</strong>.<br>4. Toca <strong>Agregar</strong> y queda el ícono en tu pantalla.</p></div>
+      <div class="paso"><span class="num">!</span><h3>Importante, sin letra chica</h3><p>Tu libreta se guarda <strong>en ese teléfono</strong>, no en un servidor. Si cambias de aparato o borras el navegador, necesitas tu respaldo: en la libreta toca <strong>Exportar respaldo</strong> y guárdalo. Con ese archivo recuperas tus cuentas.</p></div>
+    </div>
+    <p style="text-align:center;margin-top:18px;"><a class="cta" href="libreta.html">Usar mi libreta</a></p>
+  </section>
+
+  <section>
     <div class="precio">
       <h2>Precio claro</h2>
       <p class="monto">$99 <span style="font-size:1rem;font-weight:600;">MXN / mes</span></p>
@@ -61,5 +78,6 @@
     <p>Saldo Claro es una herramienta de registro. No presta dinero, no cobra por ti y no mueve tu dinero.</p>
   </footer>
 </div>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 </body>
 </html>
