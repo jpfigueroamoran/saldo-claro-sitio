@@ -46,7 +46,7 @@ a{color:#6d28d9}
 <div class="wrap">
 <header><img src="simbolo.jpeg" alt="Saldo Claro"><div><h1>Mi libreta</h1><p class="sub">Tus cuentas se quedan en este teléfono. Sin internet también funciona.</p></div></header>
 
-<p role="note" style="background:#fef3c7;color:#713f12;border-radius:14px;padding:12px 14px;margin-bottom:12px"><strong>Esta página va a cambiar.</strong> Si ya anotaste algo aquí, toca hoy «Guardar respaldo», hasta abajo, y guarda bien ese archivo. Con él recuperas tus cuentas en la página nueva.</p>
+<p role="note" style="background:#fef3c7;color:#713f12;border-radius:14px;padding:12px 14px;margin-bottom:12px"><strong>Esta página va a cambiar.</strong> Lo que anotes aquí no pasa solo a la página nueva. Cada vez que anotes algo, toca «Guardar respaldo», hasta abajo: sin ese archivo se pierden tus cuentas. En la página nueva toca «Recuperar respaldo» y escoge el archivo más nuevo.</p>
 
 <div class="tarjetas">
 <div class="tarjeta"><b class="morado" id="t-total">$0</b><span>Te deben en total</span></div>
@@ -169,9 +169,10 @@ function comprobante(i){
   else{navigator.clipboard.writeText(texto);alert('Comprobante copiado. Pégalo donde quieras.')}
 }
 function exportar(){
+  if(/FBAV|Instagram|BytedanceWebview|; wv\)/.test(navigator.userAgent)){alert('Dentro de Facebook u otra app no se puede guardar el archivo. Apunta en papel cuánto te debe cada quien.');return}
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([JSON.stringify(datos,null,2)],{type:'application/json'}));
-  a.download='respaldo-saldo-claro.json';a.click();
+  a.download='respaldo-saldo-claro-'+new Date().toLocaleString('sv').replace(/\D+/g,'-')+'.json';a.click();
 }
 function importar(ev){
   const f=ev.target.files[0];if(!f)return;
