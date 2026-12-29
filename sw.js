@@ -1,4 +1,4 @@
-const CACHE = 'saldo-claro-v1';
+const CACHE = 'saldo-claro-v2';
 const ARCHIVOS = ['./', 'index.html', 'libreta.html', 'logo.webp', 'simbolo.jpeg', 'manifest.json'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARCHIVOS)).then(() => self.skipWaiting()));
