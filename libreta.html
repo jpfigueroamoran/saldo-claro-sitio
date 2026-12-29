@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mi libreta · Saldo Claro</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#6d28d9">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1e293b;background:#f8fafc;line-height:1.5}
+.wrap{max-width:640px;margin:0 auto;padding:16px}
+header{display:flex;align-items:center;gap:12px;padding:8px 0 16px}
+header img{width:52px;height:52px;border-radius:50%}
+h1{font-size:1.4rem}
+.sub{color:#64748b;font-size:.95rem}
+.tarjetas{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:16px}
+.tarjeta{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:12px;text-align:center}
+.tarjeta b{display:block;font-size:1.15rem}
+.tarjeta span{font-size:.8rem;color:#64748b}
+.morado{color:#6d28d9}.rojo{color:#dc2626}.ambar{color:#d97706}.verde{color:#16a34a}
+button{font:inherit;cursor:pointer;border:0;border-radius:999px;padding:12px 20px;font-weight:700}
+.btn{background:#6d28d9;color:#fff;width:100%;font-size:1.05rem;margin-bottom:10px}
+.btn-verde{background:#16a34a;color:#fff}
+.btn-claro{background:#e2e8f0;color:#1e293b}
+.btn-chico{padding:8px 14px;font-size:.9rem}
+input,select,textarea{font:inherit;width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:12px;margin:6px 0 12px;background:#fff}
+label{font-weight:600;font-size:.95rem}
+.cliente{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:14px;margin-bottom:10px}
+.cliente .fila{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.cliente b{font-size:1.05rem}
+.saldo{font-weight:800;font-size:1.1rem}
+.estado{font-size:.8rem;font-weight:700;padding:2px 10px;border-radius:999px}
+.e-vencido{background:#fee2e2;color:#991b1b}.e-porvencer{background:#fef3c7;color:#92400e}.e-corriente{background:#dcfce7;color:#166534}.e-liquidado{background:#e2e8f0;color:#475569}
+.acciones{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.mov{font-size:.9rem;color:#475569;border-top:1px dashed #e2e8f0;padding:6px 0;display:flex;justify-content:space-between}
+dialog{border:0;border-radius:18px;padding:20px;width:min(92vw,480px);margin:auto}
+dialog::backdrop{background:rgba(15,23,42,.5)}
+h2{font-size:1.2rem;margin-bottom:12px}
+.vacio{text-align:center;color:#64748b;padding:28px 12px}
+footer{text-align:center;color:#64748b;font-size:.85rem;padding:24px 0}
+a{color:#6d28d9}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><img src="simbolo.jpeg" alt="Saldo Claro"><div><h1>Mi libreta</h1><p class="sub">Tus cuentas se quedan en este teléfono. Sin internet también funciona.</p></div></header>
+
+<div class="tarjetas">
+<div class="tarjeta"><b class="morado" id="t-total">$0</b><span>Te deben en total</span></div>
+<div class="tarjeta"><b class="rojo" id="t-vencido">$0</b><span>Ya venció</span></div>
+<div class="tarjeta"><b class="ambar" id="t-porvencer">$0</b><span>Por vencer</span></div>
+</div>
+
+<button class="btn" onclick="abrirFiado()">+ Nuevo fiado</button>
+<input id="buscar" type="search" placeholder="Buscar cliente…" oninput="pintar()">
+
+<div id="lista"></div>
+
+<div class="acciones">
+<button class="btn-claro btn-chico" onclick="exportar()">Guardar respaldo</button>
+<button class="btn-claro btn-chico" onclick="document.getElementById('archivo').click()">Recuperar respaldo</button>
+<input id="archivo" type="file" accept="application/json" hidden onchange="importar(event)">
+</div>
+
+<footer>Saldo Claro no recibe ni mueve tu dinero. <a href="./">Volver al inicio</a></footer>
+</div>
+
+<dialog id="dlg-fiado">
+<h2>Nuevo fiado</h2>
+<label>Nombre del cliente</label><input id="f-nombre" placeholder="Ej. Doña Carmen">
+<label>WhatsApp (opcional, 10 dígitos)</label><input id="f-tel" inputmode="tel" placeholder="Ej. 4521234567">
+<label>¿Cuánto le fías? (pesos)</label><input id="f-monto" inputmode="decimal" placeholder="Ej. 500">
+<label>¿Qué se llevó? (opcional)</label><input id="f-concepto" placeholder="Ej. Despensa de la semana">
+<label>¿Cuándo te paga?</label><input id="f-vence" type="date">
+<button class="btn" onclick="guardarFiado()">Guardar fiado</button>
+<button class="btn-claro" style="width:100%" onclick="cerrar('dlg-fiado')">Cancelar</button>
+</dialog>
+
+<dialog id="dlg-abono">
+<h2>Registrar abono</h2>
+<p class="sub" id="a-quien"></p>
+<label>¿Cuánto te abonó? (pesos)</label><input id="a-monto" inputmode="decimal" placeholder="Ej. 200">
+<button class="btn btn-verde" style="width:100%;margin-bottom:10px" onclick="guardarAbono()">Guardar abono</button>
+<button class="btn-claro" style="width:100%" onclick="cerrar('dlg-abono')">Cancelar</button>
+</dialog>
+
+<dialog id="dlg-recordar">
+<h2>Recordar sin pelear</h2>
+<p class="sub">Revisa el mensaje y cámbialo si quieres. Sale de tu propio WhatsApp.</p>
+<textarea id="r-texto" rows="5"></textarea>
+<button class="btn btn-verde" style="width:100%;margin-bottom:10px" onclick="enviarWhats()">Abrir mi WhatsApp</button>
+<button class="btn-claro" style="width:100%" onclick="cerrar('dlg-recordar')">Cancelar</button>
+</dialog>
+
+<script>
+const LLAVE='saldo-claro-libreta-v1';
+let datos=JSON.parse(localStorage.getItem(LLAVE)||'{"clientes":[]}');
+let actual=null;
+const $=id=>document.getElementById(id);
+const pesos=n=>'$'+Number(n||0).toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2});
+const hoy=()=>new Date().toISOString().slice(0,10);
+function guardar(){localStorage.setItem(LLAVE,JSON.stringify(datos))}
+function saldo(c){return c.movimientos.reduce((s,m)=>s+(m.tipo==='fiado'?m.monto:-m.monto),0)}
+function estado(c){
+  const s=saldo(c); if(s<=0.004) return['Liquidado','e-liquidado'];
+  const v=c.vence||''; const en7=new Date(Date.now()+7*864e5).toISOString().slice(0,10);
+  if(v&&v<hoy())return['Ya venció','e-vencido'];
+  if(v&&v<=en7)return['Por vencer','e-porvencer'];
+  return['Al corriente','e-corriente'];
+}
+function pintar(){
+  const q=($('buscar').value||'').toLowerCase();
+  let total=0,vencido=0,porvencer=0;
+  datos.clientes.forEach(c=>{const s=Math.max(saldo(c),0);total+=s;const e=estado(c)[0];if(e==='Ya venció')vencido+=s;if(e==='Por vencer')porvencer+=s;});
+  $('t-total').textContent=pesos(total);$('t-vencido').textContent=pesos(vencido);$('t-porvencer').textContent=pesos(porvencer);
+  const lista=datos.clientes.filter(c=>c.nombre.toLowerCase().includes(q));
+  $('lista').innerHTML=lista.length?lista.map(c=>{
+    const i=datos.clientes.indexOf(c),s=saldo(c),e=estado(c);
+    const movs=c.movimientos.slice().reverse().map(m=>`<div class="mov"><span>${m.fecha} · ${m.tipo==='fiado'?'Fiado':'Abono'}${m.concepto?' · '+esc(m.concepto):''}</span><b class="${m.tipo==='fiado'?'morado':'verde'}">${m.tipo==='fiado'?'+':'−'}${pesos(m.monto)}</b></div>`).join('');
+    return `<div class="cliente"><div class="fila"><b>${esc(c.nombre)}</b><span class="saldo">${pesos(Math.max(s,0))}</span></div>
+    <span class="estado ${e[1]}">${e[0]}</span>${c.vence?` <span class="sub">paga el ${c.vence}</span>`:''}
+    ${movs}
+    <div class="acciones">
+    ${s>0?`<button class="btn-verde btn-chico" onclick="abrirAbono(${i})">Me abonó</button>
+    <button class="btn-claro btn-chico" onclick="abrirRecordar(${i})">Recordar por WhatsApp</button>
+    <button class="btn-claro btn-chico" onclick="comprobante(${i})">Comprobante</button>`:''}
+    </div></div>`;
+  }).join(''):'<div class="vacio">Todavía no apuntas ningún fiado.<br>Toca «Nuevo fiado» para empezar.</div>';
+}
+function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function abrirFiado(){$('f-vence').value=new Date(Date.now()+7*864e5).toISOString().slice(0,10);$('dlg-fiado').showModal()}
+function cerrar(id){$(id).close()}
+function guardarFiado(){
+  const nombre=$('f-nombre').value.trim(),monto=parseFloat($('f-monto').value);
+  if(!nombre||!(monto>0)){alert('Escribe el nombre y una cantidad mayor a cero.');return}
+  let c=datos.clientes.find(x=>x.nombre.toLowerCase()===nombre.toLowerCase());
+  if(!c){c={nombre,tel:'',vence:'',movimientos:[]};datos.clientes.push(c)}
+  const tel=$('f-tel').value.replace(/\D/g,''); if(tel)c.tel=tel;
+  c.vence=$('f-vence').value||c.vence;
+  c.movimientos.push({tipo:'fiado',monto,concepto:$('f-concepto').value.trim(),fecha:hoy()});
+  guardar();cerrar('dlg-fiado');['f-nombre','f-tel','f-monto','f-concepto'].forEach(i=>$(i).value='');pintar();
+}
+function abrirAbono(i){actual=i;$('a-quien').textContent=datos.clientes[i].nombre+' te debe '+pesos(saldo(datos.clientes[i]));$('dlg-abono').showModal()}
+function guardarAbono(){
+  const monto=parseFloat($('a-monto').value);
+  if(!(monto>0)){alert('Escribe cuánto te abonó.');return}
+  datos.clientes[actual].movimientos.push({tipo:'abono',monto,concepto:'',fecha:hoy()});
+  guardar();cerrar('dlg-abono');$('a-monto').value='';pintar();
+}
+function abrirRecordar(i){
+  actual=i;const c=datos.clientes[i];
+  $('r-texto').value=`Hola ${c.nombre.split(' ')[0]}, ¿cómo estás? Te recuerdo con confianza que tu saldo es de ${pesos(saldo(c))}${c.vence?', para el '+c.vence:''}. Cuando puedas abonar, de poquito está bien. ¡Gracias!`;
+  $('dlg-recordar').showModal();
+}
+function enviarWhats(){
+  const c=datos.clientes[actual],tel=(c.tel||'').replace(/\D/g,'');
+  const base=tel?`https://wa.me/52${tel.slice(-10)}`:'https://wa.me/';
+  window.open(base+'?text='+encodeURIComponent($('r-texto').value),'_blank');
+  cerrar('dlg-recordar');
+}
+function comprobante(i){
+  const c=datos.clientes[i];
+  const lineas=c.movimientos.map(m=>`${m.fecha} ${m.tipo==='fiado'?'Fiado':'Abono'} ${pesos(m.monto)}${m.concepto?' ('+m.concepto+')':''}`).join('\n');
+  const texto=`Saldo Claro · Comprobante\nCliente: ${c.nombre}\n${lineas}\nSaldo actual: ${pesos(Math.max(saldo(c),0))}`;
+  if(navigator.share){navigator.share({text:texto}).catch(()=>{})}
+  else{navigator.clipboard.writeText(texto);alert('Comprobante copiado. Pégalo donde quieras.')}
+}
+function exportar(){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(datos,null,2)],{type:'application/json'}));
+  a.download='respaldo-saldo-claro.json';a.click();
+}
+function importar(ev){
+  const f=ev.target.files[0];if(!f)return;
+  f.text().then(t=>{const d=JSON.parse(t);
+    if(!d||!Array.isArray(d.clientes))throw 0;
+    if(confirm('Esto reemplaza tu libreta actual por el respaldo. ¿Seguir?')){datos=d;guardar();pintar();}
+  }).catch(()=>alert('Ese archivo no es un respaldo de Saldo Claro.'));
+  ev.target.value='';
+}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+pintar();
+</script>
+</body>
+</html>
